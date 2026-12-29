@@ -104,7 +104,7 @@ class Lexer:
     def _advance(self) -> str:
         ch = self._text[self._pos]
         self._pos += 1
-        if ch == "\n":
+        if ch == "\n" or (ch == "\r" and self._peek() != "\n"):
             self._line += 1
             self._column = 1
         else:
@@ -117,7 +117,7 @@ class Lexer:
             if ch in " \t\r\n":
                 self._advance()
             elif ch == "#":
-                while self._pos < len(self._text) and self._peek() != "\n":
+                while self._pos < len(self._text) and self._peek() not in "\r\n":
                     self._advance()
             else:
                 break

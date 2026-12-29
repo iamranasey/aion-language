@@ -15,6 +15,15 @@ from aion.__main__ import main
 
 
 class SourceLocations(unittest.TestCase):
+    def test_comment_ends_at_each_line_break(self):
+        expected = parse_text('SYSTEM S ENTITY E')
+        for newline in ('\n', '\r\n', '\r'):
+            with self.subTest(newline=newline):
+                parsed = parse_with_locations(f'SYSTEM S # header{newline}  ENTITY E')
+                self.assertEqual(parsed.spec, expected)
+                span = parsed.span_for(parsed.spec.declarations[0])
+                self.assertEqual((span.line, span.column), (2, 3))
+
     def test_nested_references_have_exact_spans(self):
         parsed = parse_with_locations('SYSTEM S\nRULE R\nALLOW\n  User[Admin] -> read # tail\n')
         rule = parsed.spec.declarations[0]
